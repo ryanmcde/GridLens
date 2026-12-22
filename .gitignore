@@ -1,0 +1,20 @@
+
+.venv/
+__pycache__/
+*.pyc
+.env
+
+# Local databases
+*.db
+
+# Raw downloaded data
+data/raw/neso_*.csv
+
+# Temporary test data
+data/raw/gridlens_function_test.csv
+
+# Practice files
+practice code/
+
+# Local VS Code settings
+.vscode/

@@ -5,56 +5,30 @@ from pathlib import Path
 
 url = "https://api.neso.energy/api/3/action/datastore_search"
 
-# API settings
-"""resource_id = "f93d1835-75bc-43e5-84ad-12472b180a98"
-limit = 100
-max_pages = 3
+def validate_generation_data(df):
 
-offset = 0
-all_records = []
+    # Check required columns
+    required_columns = {
+        "DATETIME",
+        "GENERATION",
+        "RENEWABLE",
+        "CARBON_INTENSITY"
+ }
 
-# Retrieve data in batches
-while offset < limit * max_pages:
+    if not required_columns.issubset(df.columns):
+        raise ValueError("DataFrame is missing required columns")
+    
+    # Check datafram isn't empty
+    if df.empty:
+     raise ValueError("Dataframe is empty")
+    
+    # Check for duplicate entries
+    if df["DATETIME"].duplicated().any():
+     raise ValueError("Dataframe has duplicate entries")
 
-    params = {
-        "resource_id": resource_id,
-        "limit": limit,
-        "offset": offset,
-        "sort": "DATETIME asc"
-    }
+    return True
 
-    response = requests.get(url, params=params)
-    response.raise_for_status()
 
-    data = response.json()
-
-    records = data["result"]["records"]
-
-    # Stop if no more records are returned
-    if not records:
-        break
-
-    all_records.extend(records)
-
-    print(f"Retrieved {len(records)} records. Total: {len(all_records)}")
-
-    offset += len(records)
-
-    # Stop if the final batch is smaller than requested
-    if len(records) < limit:
-        break
-
-# Convert retrieved records into DataFrame
-df = pd.DataFrame(all_records)
-
-# Clean and standardise
-df["DATETIME"] = pd.to_datetime(df["DATETIME"])
-df = df.sort_values("DATETIME").reset_index(drop=True)
-df = df.drop(columns=["_id"])
-
-print("\nFinal dataset:")
-print(df.shape)
-print(df.head()) """
 
 
 def get_generation_data(start_date, end_date):
@@ -137,52 +111,6 @@ def get_generation_data(start_date, end_date):
 
     return df
 
-def load_generation_data(filename):
 
-    # Define storage location
-    data_path = Path(__file__).resolve().parent.parent / "data" / "raw"
 
-    # Define full file path
-    file_path = data_path / filename
-
-    # Check whether file exists
-    if not file_path.exists():
-        raise FileNotFoundError(f"File not found: {file_path}")
-
-    # Load CSV into DataFrame
-    df = pd.read_csv(
-        file_path,
-        parse_dates=["DATETIME"]
-    )
-
-    print(f"Data successfully loaded from {file_path}")
-
-    return df
-
-df = get_generation_data("2026-05-23", "2026-05-25")
-
-print(df.shape)
-
-def validate_generation_data(df):
-
-    # Check required columns
-    required_columns = {
-        "DATETIME",
-        "GENERATION",
-        "RENEWABLE",
-        "CARBON_INTENSITY"
- }
-
-    if not required_columns.issubset(df.columns):
-        raise ValueError("DataFrame is missing required columns")
-    
-    # Check datafram isn't empty
-    if df.empty:
-     raise ValueError("Dataframe is empty")
-    
-    # Check for duplicate entries
-    if df["DATETIME"].duplicated().any():
-     raise ValueError("Dataframe has duplicate entries")
-
-    return True
 

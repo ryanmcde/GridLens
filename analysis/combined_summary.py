@@ -1,41 +1,47 @@
 
 import pandas as pd
 
-from analysis.daily_summary import create_daily_summary, total_generation, renewable_generation
-from analysis.daily_carbon_summary import create_daily_carbon_summary, test
-from analysis.analysis import calculate_daily_generation_change_pct, calculate_renewable_share
+from analysis.daily_carbon_summary import create_daily_carbon_summary, fetch_carbon_intensity
+from analysis.daily_generation import create_daily_generation
+from ingestion.neso_generation import get_generation_data
 
-def create_combined_summary(total_generation, renewable_generation, intensity_df):
+def create_combined_summary(generation_df, intensity_df):
 
-    daily_summary = create_daily_summary(total_generation, renewable_generation)
-    daily_carbon_summary = create_daily_carbon_summary(intensity_df)
-    print("Generation dates:")
-    print(daily_summary["Date"].min(), daily_summary["Date"].max())
+    generation_df = generation_df.reset_index().copy()
+    intensity_df = intensity_df.copy()
 
-    print("Carbon intensity dates:")
-    print(daily_carbon_summary["Date"].min(), daily_carbon_summary["Date"].max())
+    generation_df["DATE"] = pd.to_datetime(
+        generation_df["DATE"]
+    ).dt.normalize()
+
+    intensity_df["DATE"] = pd.to_datetime(
+        intensity_df["DATE"]
+    ).dt.normalize()
+
     combined_summary = pd.merge(
-        daily_summary,
-        daily_carbon_summary,
-        on="Date",
+        generation_df,
+        intensity_df,
+        on="DATE",
         how="left"
     )
 
     return combined_summary
 
-combined_summary = create_combined_summary(
-    total_generation,
-    renewable_generation,
-    test
+start_date = "2026-01-01"
+end_date = "2026-01-05"
+
+# Get Data
+raw_generation = get_generation_data(start_date, end_date)
+raw_intensity = fetch_carbon_intensity(start_date, end_date)
+
+#transform raw data
+generation_df = create_daily_generation(raw_generation)
+intensity_df = create_daily_carbon_summary(raw_intensity)
+
+# 3. Combine daily datasets
+combined_df = create_combined_summary(
+    generation_df,
+    intensity_df
 )
 
-combined_summary = calculate_daily_generation_change_pct(combined_summary)
-combined_summary = calculate_renewable_share(combined_summary)
-print(combined_summary)
-
-
-correlation = combined_summary[
-    "renewable_share_pct"
-].corr(combined_summary["Avg_Actual"])
-
-print(correlation)
+print(combined_df)

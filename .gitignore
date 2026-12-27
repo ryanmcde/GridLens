@@ -1,14 +1,14 @@
-
+# Python environment and cache
 .venv/
 __pycache__/
-*.pyc
+*.py[cod]
+
+# Environment variables and secrets
 .env
+.streamlit/secrets.toml
 
 # Local databases
 *.db
-
-# Raw downloaded data
-data/raw/neso_*.csv
 
 # Temporary test data
 data/raw/gridlens_function_test.csv
@@ -18,3 +18,7 @@ practice code/
 
 # Local VS Code settings
 .vscode/
+
+# Downloaded API data
+data/raw/*.csv
+

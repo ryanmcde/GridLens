@@ -33,18 +33,6 @@ Statistical analysis, including correlations, linear regression and residual dia
 
 Interactive Streamlit dashboard with KPI summaries, historical trends and analytical visualisations.
 
-Data Sources
-
-GridLens uses two external data sources:
-
-NESO – electricity generation data by fuel type.
-
-Carbon Intensity API – half-hourly electricity carbon intensity data for Great Britain.
-
-The current analysis covers 1 January to 30 June 2026.
-
-Raw API data is downloaded locally and excluded from version control. It can be regenerated using the data acquisition script.
-
 Analytical Approach
 
 The project follows a modular data pipeline:
@@ -71,16 +59,43 @@ flowchart TD
     C --> D["ingestion/"]
     D --> E["Raw CSV Data"]
 
-    E --> F["Daily Data Transformation"]
-    F --> G["analysis/"]
+    E --> F["dashboard_data.py"]
+    F --> G["Prepared Dataset"]
 
-    G --> H["dashboard_data.py"]
-    H --> I["dashboard.py"]
-    I --> J["Interactive Streamlit Dashboard"]
+    G --> H["analysis/"]
+    H --> I["Statistical Analysis"]
 
-    G --> K["Statistical Analysis"]
-    K --> J
+    G --> J["dashboard.py"]
+    J --> K["Interactive Streamlit Dashboard"]
+
+    G --> L["report/generate_report.py"]
+    I --> L
+    L --> M["Automated PDF Analytical Report"]
 ```
+
+Data Sources and Methodology
+
+GridLens uses two publicly available data sources:
+
+National Energy System Operator (NESO): Electricity generation data by fuel type, including total generation and renewable generation.
+
+Carbon Intensity API: Half-hourly electricity carbon intensity data for Great Britain, including average, maximum, minimum and forecast values.
+
+The current analysis covers 1 January to 30 June 2026, comprising 181 daily observations.
+
+Raw API data is downloaded programmatically using Python and stored locally as CSV files. The datasets are then processed using Pandas, with half-hourly observations aggregated into daily summaries and aligned by date.
+
+The project calculates several derived metrics:
+
+Renewable Share: Renewable generation as a proportion of total electricity generation.
+
+Gas Dependency: Gas generation as a proportion of total electricity generation.
+
+Generation Change: Daily percentage change in total electricity generation.
+
+Carbon Intensity: Average daily electricity carbon intensity, measured in gCO₂/kWh.
+
+These metrics form the basis of the project's statistical analysis, dashboard visualisations and automated reporting.
 
 Key Findings
 
@@ -90,7 +105,9 @@ Renewable generation: A strong negative association was observed between renewab
 
 Gas dependency: A strong positive association was observed between gas dependency and carbon intensity. Greater reliance on gas generation tended to coincide with higher daily carbon intensity.
 
-Combined regression model: A multiple linear regression model achieved an (R^2) of approximately 0.994, indicating that the selected generation-mix variables explained a substantial proportion of the observed variation in daily carbon intensity.
+Combined regression model: A multiple linear regression model incorporating renewable share, gas dependency and seasonal indicators achieved an R² of approximately 0.994, indicating that these variables collectively explained a substantial proportion of the observed variation in daily carbon intensity.
+
+Variance inflation factor (VIF) analysis found no obvious severe multicollinearity. Residual diagnostics showed no clear nonlinear or repeating patterns, although some positive residual autocorrelation remained.
 
 Model diagnostics found no obvious severe multicollinearity or clear systematic patterns in the residuals.
 
@@ -132,6 +149,32 @@ Regression analysis: Renewable share versus carbon intensity, including regressi
 
 Correlation analysis: Comparison of relationships between generation mix variables and carbon intensity, supported by interpretation.
 
+Analytical Report
+
+GridLens includes an automated PDF reporting pipeline that dynamically generates analytical charts, statistical tables and a formatted PDF report from the underlying dataset. The current report narrative is tailored to the January–June 2026 reporting period.
+
+The report is generated using Python and ReportLab, drawing on the existing data processing and statistical analysis modules.
+
+The five-page report includes:
+
+Executive summary: Reporting period, headline KPIs and key findings.
+
+Carbon intensity trends: Historical changes in daily electricity carbon intensity.
+
+Electricity generation mix: Renewable contribution and gas dependency over time.
+
+Statistical analysis: Multiple regression results, key drivers and model limitations.
+
+Commercial recommendations: Practical implications for energy procurement, carbon exposure and operational flexibility.
+
+The report can be regenerated using:
+
+python -m report.generate_report
+
+The generated PDF is saved to docs/GridLens_Analytical_Report.pdf.
+
+[View the GridLens Analytical Report](docs/GridLens_Analytical_Report.pdf)
+
 Technology Stack
 
 Category
@@ -154,6 +197,10 @@ Visualisation
 
 Matplotlib
 
+PDF Reporting
+
+ReportLab
+
 Dashboard
 
 Streamlit
@@ -175,22 +222,37 @@ GridLens/
 │   ├── daily_carbon_summary.py
 │   ├── daily_generation.py
 │   └── statistical_analysis.py
+│
 ├── data/
 │   └── raw/
+│
+├── docs/
+│   ├── images/
+│   │   ├── dashboard_overview.png
+│   │   └── dashboard_analysis.png
+│   └── GridLens_Analytical_Report.pdf
+│
 ├── ingestion/
 │   ├── __init__.py
 │   ├── carbon_intensity.py
 │   └── neso_generation.py
+│
+├── report/
+│   ├── __init__.py
+│   └── generate_report.py
+│
 ├── dashboard.py
 ├── dashboard_data.py
 ├── download_data.py
-└── requirements.txt
+├── requirements.txt
+├── .gitignore
+└── README.md
 
 Installation and Usage
 
 1. Clone the repository
 
-git clone [YOUR-GITHUB-REPOSITORY-URL]
+git clone https://github.com/ryanmcde/GridLens.git
 cd GridLens
 
 2. Create and activate a virtual environment
@@ -231,14 +293,10 @@ Future Development
 
 Potential areas for further development include:
 
-Extending the historical dataset to investigate longer-term trends.
-
-Automating regular data updates.
-
-Expanding the analysis of time-lagged relationships.
-
-Developing automated analytical reporting.
-
-Exploring predictive modelling and out-of-sample validation.
+- Extending the historical dataset to investigate longer-term trends.
+- Automating scheduled data updates.
+- Expanding the analysis of time-lagged relationships.
+- Developing predictive models and evaluating their performance on unseen data.
+- Exploring additional data sources, such as weather and electricity demand.
 
 GridLens is an independent data analytics project exploring the relationship between electricity generation and carbon intensity in Great Britain.
